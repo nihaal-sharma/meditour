@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MediTour - Instantly connect with world-class healthcare professionals globally. Expert care, seamless matching, and immediate guidance when you need it most.">
+<title>MediTour | Medical Help, Wherever You Are</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          "surface-container": "#ebeef0", "surface-dim": "#d7dadc",
+          "on-surface-variant": "#43474e", "outline-variant": "#c4c6cf",
+          "surface-container-lowest": "#ffffff", "surface-container-low": "#f1f4f6",
+          "surface-container-high": "#e5e9eb", "primary-fixed": "#d6e3ff",
+          "secondary-fixed": "#a5eff0", "secondary-fixed-dim": "#89d3d4",
+          "surface": "#f7fafc", "on-surface": "#181c1e", "background": "#f7fafc",
+          "on-background": "#181c1e", "outline": "#74777f", "surface-tint": "#455f88",
+          "primary": "#002045", "on-primary": "#ffffff", "primary-container": "#1a365d",
+          "secondary": "#13696a", "on-secondary": "#ffffff", "secondary-container": "#a2eded",
+          "error": "#ba1a1a", "on-error": "#ffffff",
+        },
+        fontFamily: { sans: ["Inter", "sans-serif"] },
+        spacing: { "margin-desktop": "40px", "section-gap": "80px", "gutter": "24px", "container-max": "1200px" }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #f7fafc; color: #181c1e; }
+  .btn-primary { background:#2C7A7B; color:#fff; border-radius:16px; padding:16px 32px; transition:all .2s ease; display:inline-flex; align-items:center; gap:8px; }
+  .btn-primary:hover { box-shadow:0 4px 20px rgba(26,54,93,.12); transform:translateY(-2px); }
+  .nav-link { position:relative; }
+  .nav-link::after { content:''; position:absolute; width:100%; transform:scaleX(0); height:2px; bottom:-4px; left:0; background:#13696a; transform-origin:bottom right; transition:transform .25s ease-out; }
+  .nav-link:hover::after { transform:scaleX(1); transform-origin:bottom left; }
+  .hero-blob-1 { position:absolute; top:20%; left:5%; width:320px; height:320px; background:#d6e3ff; border-radius:50%; filter:blur(80px); opacity:.35; pointer-events:none; }
+  .hero-blob-2 { position:absolute; bottom:15%; right:5%; width:480px; height:480px; background:#a5eff0; border-radius:50%; filter:blur(100px); opacity:.2; pointer-events:none; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp .7s ease forwards; }
+  .fade-up-delay-1 { animation: fadeUp .7s .15s ease both; }
+  .fade-up-delay-2 { animation: fadeUp .7s .3s ease both; }
+  .card-hover:hover { box-shadow:0 4px 20px rgba(26,54,93,.07); transform:translateY(-4px); }
+  .card-hover { transition: all .25s ease; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+<!-- ===== NAV ===== -->
+<header class="bg-white sticky top-0 z-50 border-b border-[#c4c6cf]">
+  <div class="flex justify-between items-center w-full px-10 h-20 max-w-[1200px] mx-auto">
+    <div class="flex items-center gap-10">
+      <a href="index.html" class="font-bold text-2xl text-[#002045] tracking-tight">MediTour</a>
+      <nav class="hidden md:flex gap-8">
+        <a href="destinations.html" class="text-sm font-semibold text-[#43474e] hover:text-[#13696a] transition-colors nav-link">Destinations</a>
+        <a href="procedures.html" class="text-sm font-semibold text-[#43474e] hover:text-[#13696a] transition-colors nav-link">Procedures</a>
+        <a href="hospitals.html" class="text-sm font-semibold text-[#43474e] hover:text-[#13696a] transition-colors nav-link">Hospitals</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-4">
+      <div data-nav-auth>
+        <a href="auth.html" class="text-sm font-semibold text-[#002045] hover:text-[#13696a] transition-colors">Sign In</a>
+      </div>
+      <a href="triage.html" class="btn-primary text-sm font-semibold" style="padding:10px 24px; border-radius:12px;">
+        Get Help <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<main class="flex-grow flex flex-col items-center w-full">
+  <section class="w-full max-w-[1200px] mx-auto px-10 flex flex-col items-center justify-center min-h-[700px] text-center pt-24 pb-32 relative">
+    <div class="hero-blob-1"></div>
+    <div class="hero-blob-2"></div>
+    <div class="inline-flex items-center gap-2 bg-[#a2eded]/30 border border-[#89d3d4] text-[#13696a] text-xs font-semibold px-4 py-2 rounded-full mb-8 fade-up">
+      <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">verified</span>
+      JCI & TEMOS Accredited Global Network
+    </div>
+    <h1 class="text-[56px] font-bold text-[#002045] max-w-4xl mx-auto leading-tight mb-6 fade-up-delay-1" style="letter-spacing:-0.02em;">
+      Medical Help,<br>Wherever You Are.
+    </h1>
+    <p class="text-lg text-[#43474e] max-w-2xl mx-auto mb-12 leading-relaxed fade-up-delay-2">
+      Instantly connect with world-class healthcare professionals globally. Expert care, seamless matching, and immediate guidance when you need it most.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 items-center justify-center fade-up-delay-2">
+      <a href="triage.html" class="btn-primary text-lg font-semibold group">
+        Get Help Now
+        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+      </a>
+      <a href="hospitals.html" class="border border-[#002045] text-[#002045] px-8 py-4 rounded-2xl text-base font-semibold hover:bg-[#002045] hover:text-white transition-all">
+        View Hospitals
+      </a>
+    </div>
+    <!-- Stats row -->
+    <div class="flex flex-wrap gap-12 justify-center mt-20 fade-up-delay-2">
+      <div class="text-center">
+        <div class="text-3xl font-bold text-[#002045]">500+</div>
+        <div class="text-sm text-[#43474e] mt-1">Verified Specialists</div>
+      </div>
+      <div class="w-px bg-[#c4c6cf] hidden sm:block"></div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-[#002045]">40+</div>
+        <div class="text-sm text-[#43474e] mt-1">Countries Covered</div>
+      </div>
+      <div class="w-px bg-[#c4c6cf] hidden sm:block"></div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-[#002045]">98%</div>
+        <div class="text-sm text-[#43474e] mt-1">Patient Satisfaction</div>
+      </div>
+      <div class="w-px bg-[#c4c6cf] hidden sm:block"></div>
+      <div class="text-center">
+        <div class="text-3xl font-bold text-[#002045]">24/7</div>
+        <div class="text-sm text-[#43474e] mt-1">Emergency Support</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="w-full bg-white py-[80px] border-t border-[#c4c6cf]/30">
+    <div class="max-w-[1200px] mx-auto px-10">
+      <div class="text-center mb-16">
+        <h2 class="text-[32px] font-semibold text-[#002045] mb-4" style="letter-spacing:-0.01em;">How It Works</h2>
+        <p class="text-base text-[#43474e]">Three simple steps to specialized care.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Step 1 -->
+        <a href="triage.html" class="bg-white border border-[#c4c6cf]/50 rounded-xl p-8 flex flex-col items-center text-center card-hover cursor-pointer">
+          <div class="w-16 h-16 rounded-full bg-[#d6e3ff] flex items-center justify-center mb-6 text-[#002045]">
+            <span class="material-symbols-outlined text-[32px]" style="font-variation-settings:'FILL' 1">medical_information</span>
+          </div>
+          <h3 class="text-2xl font-semibold text-[#002045] mb-3">1. Tell us symptoms</h3>
+          <p class="text-base text-[#43474e]">Describe your condition securely. Our intake process is designed for clarity and confidentiality.</p>
+        </a>
+        <!-- Step 2 -->
+        <div class="bg-white border border-[#c4c6cf]/50 rounded-xl p-8 flex flex-col items-center text-center card-hover relative">
+          <div class="hidden md:block absolute -left-[24px] top-1/3 w-6 border-t-2 border-dashed border-[#c4c6cf]"></div>
+          <div class="w-16 h-16 rounded-full bg-[#a5eff0] flex items-center justify-center mb-6 text-[#13696a]">
+            <span class="material-symbols-outlined text-[32px]" style="font-variation-settings:'FILL' 1">psychology</span>
+          </div>
+          <h3 class="text-2xl font-semibold text-[#002045] mb-3">2. AI instant match</h3>
+          <p class="text-base text-[#43474e]">Our intelligent system instantly identifies top specialists tailored to your specific needs.</p>
+        </div>
+        <!-- Step 3 -->
+        <a href="consultation.html" class="bg-white border border-[#c4c6cf]/50 rounded-xl p-8 flex flex-col items-center text-center card-hover relative cursor-pointer">
+          <div class="hidden md:block absolute -left-[24px] top-1/3 w-6 border-t-2 border-dashed border-[#c4c6cf]"></div>
+          <div class="w-16 h-16 rounded-full bg-[#455f88]/20 flex items-center justify-center mb-6 text-[#002045]">
+            <span class="material-symbols-outlined text-[32px]" style="font-variation-settings:'FILL' 1">forum</span>
+          </div>
+          <h3 class="text-2xl font-semibold text-[#002045] mb-3">3. Talk to doctor</h3>
+          <p class="text-base text-[#43474e]">Connect via secure video consultation immediately and discuss your treatment plan.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED DESTINATIONS ===== -->
+  <section class="w-full py-[80px] bg-[#f7fafc]">
+    <div class="max-w-[1200px] mx-auto px-10">
+      <div class="flex justify-between items-end mb-12">
+        <div>
+          <h2 class="text-[32px] font-semibold text-[#002045] mb-2">Top Destinations</h2>
+          <p class="text-base text-[#43474e]">JCI-accredited centers across the globe.</p>
+        </div>
+        <a href="destinations.html" class="text-sm font-semibold text-[#13696a] hover:underline flex items-center gap-1">
+          View All <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="featured-destinations"></div>
+    </div>
+  </section>
+
+  <!-- ===== TRUST BANNER ===== -->
+  <section class="w-full bg-[#002045] py-[60px]">
+    <div class="max-w-[1200px] mx-auto px-10 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div>
+        <h2 class="text-2xl font-semibold text-white mb-2">Ready to get care abroad?</h2>
+        <p class="text-[#adc7f7]">Our medical coordinators are available 24/7 to assist you.</p>
+      </div>
+      <a href="triage.html" class="bg-[#2C7A7B] text-white px-8 py-4 rounded-2xl font-semibold text-base hover:bg-[#225f60] transition-colors flex items-center gap-2 flex-shrink-0">
+        Start Your Journey <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="w-full bg-white border-t border-[#c4c6cf]">
+  <div class="max-w-[1200px] mx-auto px-10 py-[80px] flex flex-col md:flex-row justify-between gap-8">
+    <div class="flex flex-col gap-4">
+      <span class="font-bold text-2xl text-[#002045]">MediTour</span>
+      <p class="text-xs text-[#43474e] max-w-xs">© 2024 MediTour Emergency Medical Travel. All Rights Reserved. Accredited by JCI & TEMOS.</p>
+    </div>
+    <div class="flex flex-col gap-2 md:text-right mt-4 md:mt-0">
+      <a class="text-xs text-[#43474e] hover:text-[#002045] underline transition-colors" href="tel:+18006833867">Emergency: +1-800-MED-TOUR</a>
+      <a class="text-xs text-[#43474e] hover:text-[#002045] underline transition-colors" href="#">Privacy Policy</a>
+      <a class="text-xs text-[#43474e] hover:text-[#002045] underline transition-colors" href="#">Terms of Service</a>
+      <a class="text-xs text-[#43474e] hover:text-[#002045] underline transition-colors" href="#">Provider Portal</a>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  // Populate featured destinations
+  const destGrid = document.getElementById('featured-destinations');
+  MediTour.Destinations.getAll().forEach(d => {
+    destGrid.innerHTML += `
+      <a href="destinations.html" class="bg-white border border-[#c4c6cf] rounded-2xl overflow-hidden group card-hover flex flex-col">
+        <div class="h-40 overflow-hidden">
+          <img src="${d.img}" alt="${d.country}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+        </div>
+        <div class="p-5 flex flex-col gap-2 flex-grow">
+          <h3 class="font-semibold text-lg text-[#002045]">${d.country}</h3>
+          <p class="text-xs font-semibold text-[#13696a] uppercase tracking-wider">${d.specialty}</p>
+          <span class="inline-flex items-center gap-1 text-xs text-[#2C7A7B] mt-auto pt-2">
+            <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1">verified</span>${d.accreditation}
+          </span>
+        </div>
+      </a>`;
+  });
+</script>
+</body>
+</html>

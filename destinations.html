@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Discover world-class healthcare facilities in renowned international medical tourism destinations.">
+<title>Global Destinations | MediTour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script id="tailwind-config">tailwind.config={theme:{extend:{colors:{"surface-container":"#ebeef0","on-surface-variant":"#43474e","outline-variant":"#c4c6cf","surface-container-lowest":"#ffffff","primary":"#002045","on-primary":"#ffffff","secondary":"#13696a","on-secondary":"#ffffff","secondary-container":"#a2eded","surface":"#f7fafc","on-surface":"#181c1e","background":"#f7fafc","surface-tint":"#455f88","primary-fixed":"#d6e3ff","secondary-fixed":"#a5eff0"},fontFamily:{sans:["Inter","sans-serif"]}}}}</script>
+<style>
+  body { font-family:'Inter',sans-serif; background:#f7fafc; color:#181c1e; }
+  .btn-primary { background:#2C7A7B; color:#fff; border-radius:16px; padding:12px 28px; transition:all .2s ease; display:inline-flex; align-items:center; gap:8px; }
+  .btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+  .nav-link { position:relative; }
+  .nav-link::after { content:''; position:absolute; width:100%; transform:scaleX(0); height:2px; bottom:-4px; left:0; background:#13696a; transform-origin:bottom right; transition:transform .25s ease-out; }
+  .nav-link:hover::after { transform:scaleX(1); transform-origin:bottom left; }
+  .hover-lift:hover { transform:translateY(-4px); box-shadow:0 4px 20px rgba(26,54,93,.07); }
+  .hover-lift { transition:all .2s ease; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- NAV -->
+<nav class="bg-white sticky top-0 z-50 border-b border-[#c4c6cf] flex justify-between items-center w-full px-10 max-w-[1200px] mx-auto h-20">
+  <div class="flex items-center gap-8">
+    <a href="index.html" class="font-bold text-2xl text-[#002045]">MediTour</a>
+    <div class="hidden md:flex gap-6 items-center h-full">
+      <a href="destinations.html" class="text-[#13696a] border-b-2 border-[#13696a] font-bold pb-1 text-sm">Destinations</a>
+      <a href="procedures.html" class="text-[#43474e] font-medium hover:text-[#13696a] transition-colors text-sm nav-link">Procedures</a>
+      <a href="hospitals.html" class="text-[#43474e] font-medium hover:text-[#13696a] transition-colors text-sm nav-link">Hospitals</a>
+    </div>
+  </div>
+  <div data-nav-auth>
+    <a href="auth.html" class="text-sm font-semibold text-[#002045] hover:text-[#13696a] transition-colors">Sign In</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="flex-grow w-full max-w-[1200px] mx-auto px-10 py-[80px] flex flex-col gap-[80px]">
+  <!-- Header -->
+  <section class="max-w-3xl">
+    <h1 class="text-[48px] font-bold text-[#002045] mb-6" style="letter-spacing:-0.02em;">Global Medical Destinations</h1>
+    <p class="text-lg text-[#43474e] leading-relaxed">
+      Discover world-class healthcare facilities in renowned international locations.
+      We partner exclusively with JCI-accredited hospitals to ensure surgical precision
+      and professional empathy for your medical journey.
+    </p>
+  </section>
+
+  <!-- Filter bar -->
+  <div class="flex flex-wrap gap-3" id="dest-filters">
+    <button onclick="filterDests('all')" data-filter="all" class="dest-filter px-5 py-2 rounded-full bg-[#002045] text-white text-sm font-semibold">All</button>
+    <button onclick="filterDests('oncology')" data-filter="oncology" class="dest-filter px-5 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] text-sm font-semibold hover:border-[#13696a] hover:text-[#13696a] transition-colors">Oncology</button>
+    <button onclick="filterDests('orthopedics')" data-filter="orthopedics" class="dest-filter px-5 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] text-sm font-semibold hover:border-[#13696a] hover:text-[#13696a] transition-colors">Orthopedics</button>
+    <button onclick="filterDests('cardiology')" data-filter="cardiology" class="dest-filter px-5 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] text-sm font-semibold hover:border-[#13696a] hover:text-[#13696a] transition-colors">Cardiology</button>
+    <button onclick="filterDests('dentistry')" data-filter="dentistry" class="dest-filter px-5 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] text-sm font-semibold hover:border-[#13696a] hover:text-[#13696a] transition-colors">Dentistry</button>
+  </div>
+
+  <!-- Destinations Grid -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-6" id="destinations-grid"></section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-white border-t border-[#c4c6cf] w-full py-[80px] px-10 max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between gap-6 mt-auto">
+  <div class="flex flex-col gap-4">
+    <span class="font-bold text-2xl text-[#002045]">MediTour</span>
+    <span class="text-xs text-[#43474e]">© 2024 MediTour. Surgical Precision. Professional Empathy.</span>
+  </div>
+  <div class="flex flex-col md:flex-row gap-6">
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Emergency Support</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Privacy Policy</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Terms of Service</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Healthcare Partners</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  const grid = document.getElementById('destinations-grid');
+  function renderDests(dests) {
+    grid.innerHTML = '';
+    dests.forEach(d => {
+      grid.innerHTML += `
+        <div class="bg-white border border-[#c4c6cf] rounded-2xl overflow-hidden hover-lift flex flex-col group">
+          <div class="h-64 w-full relative overflow-hidden bg-[#e5e9eb]">
+            <img class="object-cover w-full h-full transition-transform duration-500 group-hover:scale-105" src="${d.img}" alt="${d.country} medical facility">
+          </div>
+          <div class="p-6 flex flex-col flex-grow gap-4">
+            <div class="flex justify-between items-start">
+              <div>
+                <h2 class="text-[28px] font-semibold text-[#002045] mb-1">${d.country}</h2>
+                <p class="text-sm font-semibold text-[#13696a] uppercase tracking-wider">${d.specialty}</p>
+              </div>
+              <span class="flex items-center gap-1 text-[#2C7A7B] bg-[#a2eded]/20 px-3 py-1 rounded-full text-xs font-semibold flex-shrink-0">
+                <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1">verified</span>
+                ${d.accreditation}
+              </span>
+            </div>
+            <p class="text-base text-[#43474e] flex-grow leading-relaxed">${d.description}</p>
+            <div class="pt-4 border-t border-[#c4c6cf] mt-auto">
+              <a href="hospitals.html" class="btn-primary text-sm font-semibold" onclick="sessionStorage.setItem('dest_filter','${d.country}')">
+                View Hospitals <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>`;
+    });
+    if (dests.length === 0) {
+      grid.innerHTML = `<div class="col-span-2 text-center py-16 text-[#43474e]">No destinations found for this filter.</div>`;
+    }
+  }
+
+  function filterDests(cat) {
+    document.querySelectorAll('.dest-filter').forEach(b => {
+      b.className = b.dataset.filter === cat
+        ? 'dest-filter px-5 py-2 rounded-full bg-[#002045] text-white text-sm font-semibold'
+        : 'dest-filter px-5 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] text-sm font-semibold hover:border-[#13696a] hover:text-[#13696a] transition-colors';
+    });
+    const catMap = { oncology: 'Oncology', orthopedics: 'Orthopedics', cardiology: 'Cardiology', dentistry: 'Dentistry' };
+    const all = MediTour.Destinations.getAll();
+    const mapped = catMap[cat];
+    renderDests(mapped ? all.filter(d => d.specialty.toLowerCase().includes(mapped.toLowerCase())) : all);
+  }
+
+  renderDests(MediTour.Destinations.getAll());
+</script>
+</body>
+</html>

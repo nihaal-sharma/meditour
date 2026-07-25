@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Explore our comprehensive directory of world-class medical procedures by internationally accredited specialists.">
+<title>Medical Procedures | MediTour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#f7fafc; color:#181c1e; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .icon-fill { font-variation-settings:'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .hide-scrollbar::-webkit-scrollbar { display:none; }
+  .hide-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+  .nav-link { position:relative; }
+  .nav-link::after { content:''; position:absolute; width:100%; transform:scaleX(0); height:2px; bottom:-4px; left:0; background:#13696a; transform-origin:bottom right; transition:transform .25s ease-out; }
+  .nav-link:hover::after { transform:scaleX(1); transform-origin:bottom left; }
+  .proc-card { transition:all .2s ease; border:1px solid #c4c6cf; }
+  .proc-card:hover { border-color:#13696a; transform:translateY(-4px); }
+  .proc-card .top-bar { transform-origin:left; transition:transform .3s ease; transform:scaleX(0); }
+  .proc-card:hover .top-bar { transform:scaleX(1); }
+  .cat-btn.active { background:#002045; color:#fff; border-color:#002045; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f7fafc]">
+
+<!-- NAV -->
+<header class="bg-white sticky top-0 z-50 border-b border-[#c4c6cf]">
+  <div class="flex justify-between items-center w-full px-10 max-w-[1200px] mx-auto h-20">
+    <a href="index.html" class="font-bold text-2xl text-[#002045]">MediTour</a>
+    <nav class="hidden md:flex gap-8 items-center h-full">
+      <a href="destinations.html" class="text-[#43474e] font-medium hover:text-[#13696a] transition-colors text-sm nav-link">Destinations</a>
+      <a href="procedures.html" class="text-[#13696a] border-b-2 border-[#13696a] font-bold pb-1 text-sm">Procedures</a>
+      <a href="hospitals.html" class="text-[#43474e] font-medium hover:text-[#13696a] transition-colors text-sm nav-link">Hospitals</a>
+    </nav>
+    <a href="auth.html" class="bg-[#13696a] text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition-opacity">Sign In</a>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="w-full">
+  <!-- Hero + Search -->
+  <section class="w-full max-w-[1200px] mx-auto px-10 py-16 md:py-24 flex flex-col items-center text-center">
+    <h1 class="text-[48px] font-bold text-[#002045] mb-6 max-w-3xl" style="letter-spacing:-0.02em;">Find the Right Procedure</h1>
+    <p class="text-lg text-[#43474e] mb-12 max-w-2xl leading-relaxed">
+      Explore our comprehensive directory of world-class medical procedures, performed by internationally accredited specialists with precise care.
+    </p>
+    <!-- Search -->
+    <div class="w-full max-w-2xl relative group">
+      <span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-[#43474e] group-focus-within:text-[#13696a] transition-colors">search</span>
+      <input id="search-input" oninput="handleSearch(this.value)" class="w-full bg-white border-none rounded-xl pl-14 pr-6 py-5 text-lg text-[#181c1e] focus:outline-none focus:ring-2 focus:ring-[#13696a] focus:bg-white transition-all shadow-sm" placeholder="Search procedures (e.g., Knee Replacement)..." type="text">
+    </div>
+    <div id="search-count" class="mt-4 text-sm text-[#43474e]"></div>
+  </section>
+
+  <!-- Categories Filter -->
+  <section class="w-full border-y border-[#c4c6cf] bg-white mb-16">
+    <div class="max-w-[1200px] mx-auto px-10">
+      <div class="flex items-center gap-3 py-4 overflow-x-auto hide-scrollbar whitespace-nowrap" id="cat-filters"></div>
+    </div>
+  </section>
+
+  <!-- Procedures Grid -->
+  <section class="w-full max-w-[1200px] mx-auto px-10 pb-[80px]">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="proc-grid"></div>
+    <div id="no-results" class="hidden text-center py-16 text-[#43474e]">
+      <span class="material-symbols-outlined text-[48px] text-[#c4c6cf]">search_off</span>
+      <p class="mt-4 text-lg">No procedures found. Try a different search term.</p>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-white border-t border-[#c4c6cf] w-full py-[80px] px-10 max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between gap-6 mt-auto">
+  <div class="flex flex-col gap-4">
+    <span class="font-bold text-2xl text-[#002045]">MediTour</span>
+    <p class="text-xs text-[#43474e]">© 2024 MediTour. Surgical Precision. Professional Empathy.</p>
+  </div>
+  <div class="flex flex-wrap gap-6 mt-4 md:mt-0">
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Emergency Support</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Privacy Policy</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Terms of Service</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Healthcare Partners</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  let currentCat = 'All Procedures';
+  let currentSearch = '';
+
+  function renderProcs(procs) {
+    const grid = document.getElementById('proc-grid');
+    const noRes = document.getElementById('no-results');
+    const count = document.getElementById('search-count');
+    grid.innerHTML = '';
+    if (procs.length === 0) { noRes.classList.remove('hidden'); count.textContent = ''; return; }
+    noRes.classList.add('hidden');
+    count.textContent = currentSearch ? `${procs.length} result${procs.length !== 1 ? 's' : ''} found` : '';
+    procs.forEach(p => {
+      grid.innerHTML += `
+        <div class="proc-card bg-white rounded-xl p-6 flex flex-col gap-5 group relative overflow-hidden cursor-pointer" onclick="bookProcedure(${p.id})">
+          <div class="top-bar absolute top-0 left-0 w-full h-1 bg-[#13696a]"></div>
+          <div class="w-14 h-14 rounded-full bg-[#a2eded]/40 text-[#1a6d6e] flex items-center justify-center">
+            <span class="material-symbols-outlined icon-fill text-[28px]">${p.icon}</span>
+          </div>
+          <div class="flex-grow">
+            <h3 class="text-2xl font-semibold text-[#002045] mb-3">${p.name}</h3>
+            <p class="text-base text-[#43474e] leading-relaxed">${p.description}</p>
+            <span class="inline-block mt-3 text-xs font-semibold text-[#13696a] bg-[#a2eded]/20 px-3 py-1 rounded-full">${p.category}</span>
+          </div>
+          <button onclick="event.stopPropagation(); bookProcedure(${p.id})" class="mt-4 w-full bg-white border border-[#13696a] text-[#13696a] text-sm font-semibold py-3.5 rounded-xl group-hover:bg-[#13696a] group-hover:text-white transition-colors flex items-center justify-center gap-2">
+            Find Specialists <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </div>`;
+    });
+  }
+
+  function buildCats() {
+    const cats = MediTour.Procedures.getCategories();
+    const bar = document.getElementById('cat-filters');
+    cats.forEach(c => {
+      const btn = document.createElement('button');
+      btn.textContent = c;
+      btn.dataset.cat = c;
+      btn.className = `cat-btn px-6 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] hover:border-[#13696a] hover:text-[#13696a] text-sm font-semibold transition-colors flex-shrink-0${c === currentCat ? ' active' : ''}`;
+      btn.onclick = () => { currentCat = c; updateCatBtns(); filterAndRender(); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function updateCatBtns() {
+    document.querySelectorAll('.cat-btn').forEach(b => {
+      b.className = b.dataset.cat === currentCat
+        ? 'cat-btn px-6 py-2 rounded-full border text-sm font-semibold flex-shrink-0 active'
+        : 'cat-btn px-6 py-2 rounded-full border border-[#c4c6cf] text-[#43474e] hover:border-[#13696a] hover:text-[#13696a] text-sm font-semibold transition-colors flex-shrink-0';
+    });
+  }
+
+  function handleSearch(val) {
+    currentSearch = val;
+    filterAndRender();
+  }
+
+  function filterAndRender() {
+    let procs = currentSearch
+      ? MediTour.Procedures.search(currentSearch)
+      : MediTour.Procedures.filterByCategory(currentCat);
+    if (currentSearch && currentCat !== 'All Procedures') {
+      procs = procs.filter(p => p.category === currentCat);
+    }
+    renderProcs(procs);
+  }
+
+  function bookProcedure(id) {
+    const proc = MediTour.Procedures.getAll().find(p => p.id === id);
+    if (proc) {
+      sessionStorage.setItem('selected_procedure', proc.name);
+      window.location.href = 'hospitals.html';
+    }
+  }
+
+  buildCats();
+  renderProcs(MediTour.Procedures.getAll());
+</script>
+</body>
+</html>

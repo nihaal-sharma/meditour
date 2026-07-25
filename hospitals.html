@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Browse JCI-accredited hospitals and book your medical consultation with MediTour.">
+<title>Accredited Hospitals | MediTour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#f7fafc; color:#181c1e; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+  .nav-link { position:relative; }
+  .nav-link::after { content:''; position:absolute; width:100%; transform:scaleX(0); height:2px; bottom:-4px; left:0; background:#13696a; transform-origin:bottom right; transition:transform .25s ease-out; }
+  .nav-link:hover::after { transform:scaleX(1); transform-origin:bottom left; }
+  /* Modal */
+  #booking-modal { display:none; }
+  #booking-modal.open { display:flex; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- NAV -->
+<nav class="bg-white sticky top-0 z-50 flex justify-between items-center w-full px-10 max-w-[1200px] mx-auto h-20 border-b border-[#c4c6cf]">
+  <a href="index.html" class="font-bold text-2xl text-[#002045]">MediTour</a>
+  <div class="hidden md:flex items-center gap-8 text-sm font-semibold">
+    <a href="destinations.html" class="text-[#43474e] font-medium hover:text-[#13696a] transition-colors nav-link">Destinations</a>
+    <a href="procedures.html" class="text-[#43474e] font-medium hover:text-[#13696a] transition-colors nav-link">Procedures</a>
+    <a href="hospitals.html" class="text-[#13696a] border-b-2 border-[#13696a] font-bold pb-1">Hospitals</a>
+  </div>
+  <div class="flex items-center gap-4">
+    <div data-nav-auth>
+      <a href="auth.html" class="text-sm font-semibold text-[#13696a] hover:opacity-80 transition-opacity">Sign In</a>
+    </div>
+    <button class="md:hidden text-[#002045]"><span class="material-symbols-outlined">menu</span></button>
+  </div>
+</nav>
+
+<!-- BOOKING MODAL -->
+<div id="booking-modal" class="fixed inset-0 z-[100] items-center justify-center bg-[#002045]/20 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full mx-4 p-8 relative">
+    <button onclick="closeModal()" class="absolute top-4 right-4 text-[#43474e] hover:text-[#002045]">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+    <h2 class="text-2xl font-semibold text-[#002045] mb-1" id="modal-hospital-name">Book Consultation</h2>
+    <p class="text-sm text-[#43474e] mb-6" id="modal-hospital-loc"></p>
+    <form id="booking-form" class="flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-[#002045] mb-1">Full Name</label>
+        <input id="b-name" type="text" placeholder="Your full name" class="w-full border border-[#c4c6cf] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#13696a]" required>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-[#002045] mb-1">Preferred Date</label>
+        <input id="b-date" type="date" class="w-full border border-[#c4c6cf] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#13696a]" required>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-[#002045] mb-1">Preferred Time</label>
+        <select id="b-time" class="w-full border border-[#c4c6cf] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#13696a]">
+          <option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+          <option>02:00 PM</option><option>03:00 PM</option><option>04:00 PM</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-[#002045] mb-1">Reason for Consultation</label>
+        <textarea id="b-reason" rows="3" placeholder="Briefly describe your medical concern..." class="w-full border border-[#c4c6cf] rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#13696a] resize-none"></textarea>
+      </div>
+      <button type="submit" class="w-full bg-[#13696a] text-white py-3.5 rounded-xl font-semibold text-sm hover:bg-[#104f50] transition-colors flex items-center justify-center gap-2">
+        Confirm Booking <span class="material-symbols-outlined text-base">check_circle</span>
+      </button>
+    </form>
+    <!-- Confirmation state -->
+    <div id="booking-confirm" class="hidden flex-col items-center text-center gap-4 py-4">
+      <div class="w-16 h-16 rounded-full bg-[#a2eded]/30 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[#13696a] text-[40px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+      </div>
+      <h3 class="text-xl font-semibold text-[#002045]">Booking Confirmed!</h3>
+      <p class="text-sm text-[#43474e]" id="confirm-details"></p>
+      <button onclick="closeModal()" class="bg-[#002045] text-white px-8 py-3 rounded-xl text-sm font-semibold">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="flex-grow w-full px-10 max-w-[1200px] mx-auto py-[80px]">
+  <!-- Header -->
+  <header class="max-w-3xl mb-[80px]">
+    <h1 class="text-[48px] font-bold text-[#002045] mb-6" style="letter-spacing:-0.02em;">Accredited Centers of Excellence</h1>
+    <p class="text-lg text-[#43474e] leading-relaxed">
+      We partner exclusively with internationally certified institutions, ensuring surgical precision, advanced technology, and professional empathy for every patient journey.
+    </p>
+    <div id="procedure-context" class="hidden mt-4 inline-flex items-center gap-2 bg-[#a2eded]/20 border border-[#89d3d4] text-[#13696a] text-sm font-semibold px-4 py-2 rounded-full">
+      <span class="material-symbols-outlined text-base">medical_services</span>
+      <span id="procedure-context-text"></span>
+      <button onclick="clearProcedure()" class="ml-2 hover:opacity-70"><span class="material-symbols-outlined text-sm">close</span></button>
+    </div>
+  </header>
+
+  <!-- Hospital List -->
+  <section class="flex flex-col gap-16" id="hospitals-list"></section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-white border-t border-[#c4c6cf] w-full py-[80px] px-10 max-w-[1200px] mx-auto flex flex-col md:flex-row justify-between gap-6 mt-auto">
+  <div class="flex flex-col gap-4">
+    <div class="font-bold text-2xl text-[#002045]">MediTour</div>
+    <p class="text-xs text-[#43474e]">© 2024 MediTour. Surgical Precision. Professional Empathy.</p>
+  </div>
+  <div class="flex flex-col md:flex-row gap-6">
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Emergency Support</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Privacy Policy</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Terms of Service</a>
+    <a href="#" class="text-sm text-[#43474e] hover:text-[#13696a] underline">Healthcare Partners</a>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  let selectedHospitalId = null;
+
+  // Show procedure context if coming from procedures page
+  const selProc = sessionStorage.getItem('selected_procedure');
+  if (selProc) {
+    document.getElementById('procedure-context').classList.remove('hidden');
+    document.getElementById('procedure-context-text').textContent = `Showing hospitals for: ${selProc}`;
+  }
+  function clearProcedure() {
+    sessionStorage.removeItem('selected_procedure');
+    document.getElementById('procedure-context').classList.add('hidden');
+  }
+
+  // Render hospitals
+  const list = document.getElementById('hospitals-list');
+  MediTour.Hospitals.getAll().forEach(h => {
+    list.innerHTML += `
+      <article class="bg-white border border-[#c4c6cf] rounded-xl p-6 flex flex-col lg:flex-row gap-8 lg:gap-12 hover:shadow-[0_4px_20px_rgba(26,54,93,.06)] transition-shadow duration-300">
+        <div class="w-full lg:w-2/5 aspect-[4/3] rounded-lg overflow-hidden bg-[#ebeef0]">
+          <img class="w-full h-full object-cover" src="${h.img}" alt="${h.name}">
+        </div>
+        <div class="flex-1 flex flex-col justify-between py-2">
+          <div>
+            <div class="flex items-start gap-4 mb-6">
+              <div class="w-12 h-12 rounded-full bg-[#f7fafc] flex-shrink-0 flex items-center justify-center border border-[#c4c6cf]">
+                <span class="material-symbols-outlined text-[#002045] text-2xl">apartment</span>
+              </div>
+              <div>
+                <h2 class="text-2xl font-semibold text-[#002045] mb-1">${h.name}</h2>
+                <p class="text-base text-[#43474e] flex items-center gap-1">
+                  <span class="material-symbols-outlined text-lg">location_on</span> ${h.location}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 mb-6">
+              ${h.accreditations.map(a => `
+                <span class="bg-[#f7fafc] border border-[#13696a]/30 text-[#13696a] px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base">verified</span>${a}
+                </span>`).join('')}
+            </div>
+            <p class="text-base text-[#43474e] mb-8 max-w-2xl leading-relaxed">${h.description}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 mt-auto">
+            <button onclick="openModal(${h.id})" class="bg-[#13696a] text-white px-8 py-3 rounded-xl text-sm font-semibold hover:bg-[#104f50] transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">event_available</span>Book Consultation
+            </button>
+            <button onclick="virtualTour('${h.name}')" class="bg-transparent text-[#002045] border border-[#002045] px-8 py-3 rounded-xl text-sm font-semibold hover:bg-[#002045] hover:text-white transition-colors flex items-center gap-2">
+              <span class="material-symbols-outlined text-base">360</span>Virtual Tour
+            </button>
+          </div>
+        </div>
+      </article>`;
+  });
+
+  function openModal(hospitalId) {
+    const h = MediTour.Hospitals.getById(hospitalId);
+    if (!h) return;
+    selectedHospitalId = hospitalId;
+    document.getElementById('modal-hospital-name').textContent = h.name;
+    document.getElementById('modal-hospital-loc').textContent = h.location;
+    document.getElementById('booking-form').classList.remove('hidden');
+    document.getElementById('booking-confirm').classList.add('hidden');
+    document.getElementById('b-name').value = MediTour.Auth.getSession()?.name || '';
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('b-date').min = today;
+    document.getElementById('booking-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('booking-modal').classList.remove('open');
+    document.body.style.overflow = '';
+    selectedHospitalId = null;
+  }
+
+  document.getElementById('booking-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('b-name').value;
+    const date = document.getElementById('b-date').value;
+    const time = document.getElementById('b-time').value;
+    const reason = document.getElementById('b-reason').value;
+    if (!date) { MediTour.showToast('Please select a date.', 'error'); return; }
+    const result = MediTour.Bookings.create(selectedHospitalId, name, date, time, reason);
+    if (result.success) {
+      document.getElementById('booking-form').classList.add('hidden');
+      document.getElementById('booking-confirm').classList.remove('hidden');
+      document.getElementById('booking-confirm').classList.add('flex');
+      document.getElementById('confirm-details').textContent =
+        `Your consultation at ${result.booking.hospitalName} is confirmed for ${date} at ${time}. A confirmation email will be sent to you shortly.`;
+      MediTour.showToast('Consultation booked successfully!');
+    } else {
+      // Not logged in – redirect to auth
+      sessionStorage.setItem('auth_redirect', 'hospitals.html');
+      window.location.href = 'auth.html';
+    }
+  });
+
+  function virtualTour(name) {
+    MediTour.showToast(`Starting virtual tour for ${name}...`);
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('booking-modal').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('booking-modal')) closeModal();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Secure telehealth consultation with world-class specialists on MediTour.">
+<title>Virtual Care Consultation | MediTour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#f7fafc; color:#181c1e; height:100vh; display:flex; flex-direction:column; overflow:hidden; margin:0; padding:0; }
+  .chat-scroll::-webkit-scrollbar { width:6px; }
+  .chat-scroll::-webkit-scrollbar-track { background:transparent; }
+  .chat-scroll::-webkit-scrollbar-thumb { background:#c4c6cf; border-radius:10px; }
+  .ambient-shadow { box-shadow:0 4px 20px rgba(26,54,93,.05); }
+  .ctrl-btn { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:all .15s ease; cursor:pointer; border:1px solid #c4c6cf; }
+  .ctrl-btn:hover { background:#e5e9eb; }
+  .ctrl-btn.muted { background:#ffdad6; border-color:#ba1a1a; color:#ba1a1a; }
+  .ctrl-btn.off { background:#ffdad6; border-color:#ba1a1a; color:#ba1a1a; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg-in { animation:fadeIn .25s ease; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+</style>
+</head>
+<body class="bg-[#f7fafc] h-screen flex flex-col overflow-hidden">
+
+<!-- HEADER -->
+<header class="bg-white border-b border-[#c4c6cf] flex items-center justify-between px-10 h-20 shrink-0 w-full z-50">
+  <div class="flex items-center gap-4">
+    <a href="index.html" class="font-bold text-2xl text-[#002045] hover:text-[#13696a] transition-colors">MediTour</a>
+    <div class="h-6 w-px bg-[#c4c6cf] mx-2"></div>
+    <div>
+      <h1 class="text-sm font-semibold text-[#181c1e]" id="consult-title">Neurology Consultation</h1>
+      <p class="text-xs text-[#43474e] flex items-center gap-1">
+        <span class="w-2 h-2 rounded-full bg-[#13696a] inline-block" id="status-dot"></span>
+        <span id="status-text">Secure Connection Active</span>
+      </p>
+    </div>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="text-sm font-semibold text-[#002045] bg-[#d6e3ff]/50 px-3 py-1 rounded-full" id="timer">00:00</span>
+    <button onclick="openSettings()" class="text-xs text-[#43474e] hover:text-[#002045] transition-colors flex items-center gap-2 px-4 py-2 border border-[#c4c6cf] rounded-full">
+      <span class="material-symbols-outlined text-sm">settings</span> Settings
+    </button>
+    <button onclick="toggleTranslation()" id="translate-btn" class="text-xs text-[#43474e] hover:text-[#13696a] transition-colors flex items-center gap-2 px-4 py-2 border border-[#c4c6cf] rounded-full">
+      <span class="material-symbols-outlined text-sm">translate</span> EN→ES
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="flex-1 flex flex-col md:flex-row overflow-hidden max-w-[1600px] w-full mx-auto">
+  <!-- VIDEO AREA -->
+  <section class="flex-1 p-6 flex flex-col relative bg-white border-r border-[#c4c6cf]">
+    <!-- Main video -->
+    <div class="relative w-full flex-1 rounded-2xl overflow-hidden bg-[#ebeef0] flex items-center justify-center border border-[#c4c6cf] ambient-shadow group">
+      <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuCHmx0j_fl5QO7L7hYdnNbsN1Kghh6kc7UHWXar5CTsMF-QP6dPMqRLa6nBAjNv8ETrXucD90rEn_jIv1iRqovQG8xY1PpG8QlQWQDtsDyIQuh8wbQi7AlQXFtKMn2YTJhIMNnS-oBIsqu4PMBA3t2gYjNIm7Ip-Sf8z4kisjK7RF_KSm7lU4KkXBtJoD0II4nWZpmn9pfDNqYx1ZX4v2h-cHlJEiHeHZicthG7bP8aaKZVzJ81m6_ioJXW1n4qVY-zi6iiGpKgL5di')"></div>
+      <!-- Patient PiP -->
+      <div class="absolute bottom-6 right-6 w-48 h-32 rounded-xl overflow-hidden border-2 border-white ambient-shadow" id="pip">
+        <div class="w-full h-full bg-cover bg-center" style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuBQnMNyXjIBFK0gpYfr2ND_4a4x18A7ATZafAR7uJt4Rnzfm__VJoQoVAacgM2yOdeh83JPL4dppJGSzkvh63fE2ZkxYTr1NrjSIuYyOv5pU4hPY60meEUPJNhk9P8jvokOsE15bL9YiWQm5yILsRnDORnwbKYs321INWHJ9KCrdD4jkoaz4W8TGwauV2uJTy0eqHcYr8VqtecMVLxkqraQwGvTocJrQXBTsEL3OpjkmB-DU942FlsX2fysiSujpt3RLM69_ckNV451')"></div>
+        <div class="absolute bottom-2 left-2 text-white text-[10px] font-semibold bg-black/50 px-2 py-0.5 rounded-full">You</div>
+      </div>
+      <!-- Doctor label -->
+      <div class="absolute top-6 left-6 bg-white/90 backdrop-blur px-4 py-2 rounded-full border border-[#c4c6cf] flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#13696a] text-base" style="font-variation-settings:'FILL' 1">verified</span>
+        <span class="text-sm font-semibold text-[#002045]">Dr. Sarah Jenkins, MD</span>
+      </div>
+      <!-- Video off overlay -->
+      <div id="video-off-overlay" class="hidden absolute inset-0 bg-[#ebeef0] flex items-center justify-center flex-col gap-3">
+        <div class="w-20 h-20 rounded-full bg-[#d6e3ff] flex items-center justify-center">
+          <span class="material-symbols-outlined text-[#002045] text-[40px]" style="font-variation-settings:'FILL' 1">person</span>
+        </div>
+        <p class="text-sm font-semibold text-[#002045]">Dr. Sarah Jenkins</p>
+        <p class="text-xs text-[#43474e]">Camera Off</p>
+      </div>
+    </div>
+    <!-- Controls -->
+    <div class="h-20 mt-4 bg-white border border-[#c4c6cf] rounded-xl flex items-center justify-center gap-5 px-8 ambient-shadow shrink-0">
+      <button id="mic-btn" onclick="toggleMic()" class="ctrl-btn bg-[#ebeef0]" title="Toggle Microphone">
+        <span class="material-symbols-outlined" id="mic-icon">mic</span>
+      </button>
+      <button id="cam-btn" onclick="toggleCam()" class="ctrl-btn bg-[#ebeef0]" title="Toggle Camera">
+        <span class="material-symbols-outlined" id="cam-icon">videocam</span>
+      </button>
+      <button onclick="shareScreen()" class="ctrl-btn bg-[#ebeef0]" title="Share Screen">
+        <span class="material-symbols-outlined">screen_share</span>
+      </button>
+      <button onclick="togglePrescription()" class="ctrl-btn bg-[#ebeef0]" title="Prescription Notes">
+        <span class="material-symbols-outlined">description</span>
+      </button>
+      <div class="w-px h-8 bg-[#c4c6cf] mx-1"></div>
+      <button onclick="endCall()" class="h-12 px-8 rounded-full bg-[#ba1a1a] text-white text-sm font-semibold flex items-center gap-2 hover:bg-[#93000a] transition-colors shadow-sm">
+        <span class="material-symbols-outlined">call_end</span> End Call
+      </button>
+    </div>
+  </section>
+
+  <!-- SIDEBAR -->
+  <aside class="w-full md:w-[400px] h-full flex flex-col bg-[#f7fafc] shrink-0 overflow-hidden">
+    <!-- Doctor info -->
+    <div class="p-6 border-b border-[#c4c6cf] bg-white">
+      <div class="flex items-start gap-4">
+        <div class="w-16 h-16 rounded-full overflow-hidden border border-[#c4c6cf] shrink-0">
+          <div class="w-full h-full bg-cover bg-center" style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuDbhcXfW36DFl2mkBXlN67FQRRMhlj8qaaCY4gKZ16-PLWEXEiEBK9BWNF5sUwd3iTUdOn8u0heOjfsbMnFR0lrUSmHJtOVLt-1vorTGtO4Y_mkgDnVwttnGWzBKdrLJWpTgnNzHO6WlrE3SDLSzRC05ucm-ZtM7KwCEuUaN1VsH3XfIOpusrm6NJMe2r2EoBLeIfVOYE07Fy1IV2LrzolilAkFp_miuSyA-uFZKXhXLPxtbyI862FEcb0jIr75LzTZDGqn2yLdTY8a')"></div>
+        </div>
+        <div>
+          <h2 class="text-xl font-semibold text-[#002045]">Dr. Sarah Jenkins</h2>
+          <p class="text-xs text-[#43474e] mt-1">Chief of Neurology, JCI Hospital</p>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <span class="inline-flex items-center gap-1 px-2 py-1 bg-[#ebeef0] rounded-md text-xs text-[#181c1e] border border-[#c4c6cf]">
+              <span class="material-symbols-outlined text-[#13696a] text-xs">language</span> EN, FR, ES
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-1 bg-[#ebeef0] rounded-md text-xs text-[#181c1e] border border-[#c4c6cf]">
+              <span class="material-symbols-outlined text-[#13696a] text-xs">school</span> Harvard Med
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-1 bg-[#ebeef0] rounded-md text-xs text-[#181c1e] border border-[#c4c6cf]">
+              <span class="material-symbols-outlined text-[#13696a] text-xs">star</span> 4.9 (312 reviews)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat header -->
+    <div class="px-6 py-4 border-b border-[#c4c6cf] flex items-center justify-between bg-white">
+      <h3 class="text-sm font-semibold text-[#002045] flex items-center gap-2">
+        <span class="material-symbols-outlined text-[#13696a]">translate</span> Live Translation
+      </h3>
+      <span id="lang-display" class="text-xs text-[#43474e] bg-[#ebeef0] px-2 py-1 rounded-md">EN <span class="material-symbols-outlined text-xs align-middle">arrow_forward</span> ES</span>
+    </div>
+
+    <!-- Chat messages -->
+    <div class="flex-1 overflow-y-auto chat-scroll p-6 flex flex-col gap-4 bg-[#f7fafc]" id="chat-area">
+      <div class="text-center">
+        <span class="text-[10px] text-[#43474e] bg-[#ebeef0] px-3 py-1 rounded-full border border-[#c4c6cf]">Translation initiated. Real-time accuracy ~98%.</span>
+      </div>
+    </div>
+
+    <!-- Prescription panel (hidden by default) -->
+    <div id="prescription-panel" class="hidden border-t border-[#c4c6cf] bg-[#f1f4f6] p-4 max-h-48 overflow-y-auto">
+      <h4 class="text-xs font-semibold text-[#002045] mb-2 flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">description</span> Prescription Notes
+      </h4>
+      <div class="text-xs text-[#43474e] space-y-1">
+        <p>• Sumatriptan 50mg – 1 tablet at onset of migraine</p>
+        <p>• Propranolol 40mg – Once daily, preventive</p>
+        <p>• Evening dosage adjusted: take at 8 PM</p>
+        <p>• Follow-up scan scheduled: 2 weeks</p>
+      </div>
+    </div>
+
+    <!-- Chat input -->
+    <div class="p-4 border-t border-[#c4c6cf] bg-white">
+      <div class="relative flex items-center">
+        <input id="chat-input" type="text" placeholder="Type message (will be translated)..." class="w-full bg-[#f7fafc] border border-[#c4c6cf] rounded-xl py-3 pl-4 pr-12 text-sm text-[#181c1e] focus:outline-none focus:ring-2 focus:ring-[#13696a] transition-all">
+        <button onclick="sendMsg()" class="absolute right-2 w-8 h-8 flex items-center justify-center text-[#002045] hover:bg-[#ebeef0] rounded-full transition-colors">
+          <span class="material-symbols-outlined">send</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="app.js"></script>
+<script>
+  let micOn = true, camOn = true, elapsed = 0;
+  let translationOn = true;
+  let timerInterval;
+
+  // Start call timer
+  timerInterval = setInterval(() => {
+    elapsed++;
+    const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const s = String(elapsed % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = `${m}:${s}`;
+  }, 1000);
+
+  // Load chat messages
+  function renderMessages() {
+    const area = document.getElementById('chat-area');
+    area.innerHTML = '<div class="text-center"><span class="text-[10px] text-[#43474e] bg-[#ebeef0] px-3 py-1 rounded-full border border-[#c4c6cf]">Translation initiated. Real-time accuracy ~98%.</span></div>';
+    MediTour.Chat.getMessages().forEach(appendMessage);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function appendMessage(msg) {
+    const area = document.getElementById('chat-area');
+    const isPatient = msg.sender === 'patient';
+    const div = document.createElement('div');
+    div.className = `msg-in flex flex-col gap-1 ${isPatient ? 'items-end self-end max-w-[85%]' : 'items-start max-w-[85%]'}`;
+    div.innerHTML = `
+      <span class="text-[10px] text-[#43474e] ${isPatient ? 'mr-2' : 'ml-2'}">
+        ${msg.name} ${msg.translated ? '(Translated from: ' + msg.lang + ')' : '(Original: ' + (msg.lang || 'EN') + ')'}
+      </span>
+      <div class="${isPatient ? 'bg-[#002045] text-white' : 'bg-white border border-[#c4c6cf]'} p-3 rounded-2xl ${isPatient ? 'rounded-tr-sm' : 'rounded-tl-sm'} shadow-sm">
+        <p class="text-sm leading-relaxed">${msg.text}</p>
+      </div>
+      <span class="text-[9px] text-[#74777f] ${isPatient ? 'mr-2' : 'ml-2'}">${msg.time}</span>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function sendMsg() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    const msg = MediTour.Chat.sendMessage(text);
+    appendMessage({ ...msg, translated: translationOn });
+  }
+
+  document.getElementById('chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendMsg();
+  });
+
+  document.addEventListener('meditour:newMessage', (e) => {
+    appendMessage(e.detail);
+  });
+
+  function toggleMic() {
+    micOn = !micOn;
+    const btn = document.getElementById('mic-btn');
+    const icon = document.getElementById('mic-icon');
+    icon.textContent = micOn ? 'mic' : 'mic_off';
+    btn.classList.toggle('muted', !micOn);
+    MediTour.showToast(micOn ? 'Microphone on' : 'Microphone muted');
+  }
+
+  function toggleCam() {
+    camOn = !camOn;
+    const btn = document.getElementById('cam-btn');
+    const icon = document.getElementById('cam-icon');
+    icon.textContent = camOn ? 'videocam' : 'videocam_off';
+    btn.classList.toggle('off', !camOn);
+    document.getElementById('video-off-overlay').classList.toggle('hidden', camOn);
+    document.getElementById('video-off-overlay').classList.toggle('flex', !camOn);
+    MediTour.showToast(camOn ? 'Camera on' : 'Camera off');
+  }
+
+  function shareScreen() {
+    MediTour.showToast('Screen sharing started (simulated)');
+  }
+
+  function togglePrescription() {
+    const panel = document.getElementById('prescription-panel');
+    panel.classList.toggle('hidden');
+  }
+
+  function toggleTranslation() {
+    translationOn = !translationOn;
+    const btn = document.getElementById('translate-btn');
+    btn.classList.toggle('text-[#13696a]', translationOn);
+    document.getElementById('lang-display').textContent = translationOn ? 'EN → ES' : 'No Translation';
+    MediTour.showToast(translationOn ? 'Live translation enabled' : 'Translation disabled');
+  }
+
+  function openSettings() {
+    MediTour.showToast('Settings panel (coming soon)');
+  }
+
+  function endCall() {
+    clearInterval(timerInterval);
+    if (confirm('Are you sure you want to end this consultation?')) {
+      MediTour.showToast('Consultation ended. Summary will be emailed to you.');
+      setTimeout(() => window.location.href = 'index.html', 2000);
+    } else {
+      // Resume timer
+      timerInterval = setInterval(() => {
+        elapsed++;
+        const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const s = String(elapsed % 60).padStart(2, '0');
+        document.getElementById('timer').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+  }
+
+  renderMessages();
+</script>
+</body>
+</html>

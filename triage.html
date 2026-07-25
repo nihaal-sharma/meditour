@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Tell us your symptoms and location, and MediTour will match you with the right specialist instantly.">
+<title>Symptom Triage | MediTour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#f7fafc; color:#181c1e; }
+  .material-symbols-outlined { font-variation-settings:'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .symptom-btn { border:2px solid #c4c6cf; background:#fff; transition:all .2s ease; cursor:pointer; }
+  .symptom-btn:hover { border-color:#13696a; }
+  .symptom-btn.active { border-color:#13696a; background:#e6f4f1; }
+  .symptom-btn.active .sym-icon { background:#a2eded; }
+  .symptom-btn.active .sym-label { color:#13696a; font-weight:700; }
+  /* Steps */
+  .step-panel { display:none; }
+  .step-panel.active { display:flex; }
+  /* Specialist cards animation */
+  @keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .spec-card { animation:slideUp .4s ease forwards; }
+</style>
+</head>
+<body class="bg-[#f7fafc] text-[#181c1e] min-h-screen flex flex-col">
+
+<!-- NAV (simplified, transactional) -->
+<nav class="bg-white border-b border-[#c4c6cf] w-full h-20 sticky top-0 z-50">
+  <div class="flex justify-center items-center w-full px-10 h-full max-w-[1200px] mx-auto relative">
+    <button onclick="goBack()" class="absolute left-10 text-[#002045] flex items-center gap-2 hover:opacity-70 transition-opacity">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span class="text-sm font-semibold hidden md:inline">Back</span>
+    </button>
+    <a href="index.html" class="font-bold text-2xl text-[#002045]">MediTour</a>
+    <div class="absolute right-10 text-[#002045] text-sm font-semibold" id="step-label">Triage</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="flex-grow flex flex-col items-center justify-center py-[80px] px-5 md:px-10">
+  <div class="w-full max-w-[800px] flex flex-col gap-10">
+
+    <!-- Progress indicator -->
+    <div class="w-full flex justify-between items-center relative mb-4">
+      <div class="absolute top-1/2 left-0 w-full h-0.5 bg-[#e0e3e5] -z-10 -translate-y-1/2"></div>
+      <div class="flex flex-col items-center gap-2 bg-[#f7fafc] px-2" id="prog-1">
+        <div class="w-8 h-8 rounded-full bg-[#13696a] text-white flex items-center justify-center text-sm font-semibold" id="prog-circle-1">1</div>
+        <span class="text-xs font-semibold text-[#002045]">Location</span>
+      </div>
+      <div class="flex flex-col items-center gap-2 bg-[#f7fafc] px-2" id="prog-2">
+        <div class="w-8 h-8 rounded-full bg-[#e0e3e5] text-[#43474e] flex items-center justify-center text-sm font-semibold" id="prog-circle-2">2</div>
+        <span class="text-xs text-[#43474e]" id="prog-label-2">Symptoms</span>
+      </div>
+      <div class="flex flex-col items-center gap-2 bg-[#f7fafc] px-2" id="prog-3">
+        <div class="w-8 h-8 rounded-full bg-[#e0e3e5] text-[#43474e] flex items-center justify-center text-sm font-semibold" id="prog-circle-3">3</div>
+        <span class="text-xs text-[#43474e]" id="prog-label-3">Match</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: Location -->
+    <div class="step-panel active flex-col gap-8" id="step-1">
+      <div class="bg-white border border-[#c4c6cf] rounded-xl p-8 md:p-10 flex flex-col gap-8 shadow-sm">
+        <div class="text-center">
+          <h1 class="text-[28px] md:text-[32px] font-semibold text-[#002045] mb-2">Where are you located?</h1>
+          <p class="text-base text-[#43474e]">We'll find specialists and hospitals near you or available for virtual care.</p>
+        </div>
+        <div class="flex flex-col gap-4">
+          <label class="text-sm font-semibold text-[#002045]" for="location-input">Current Location</label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#43474e]">location_on</span>
+            <input id="location-input" type="text" placeholder="City, Country (e.g., Dubai, UAE)" class="w-full border border-[#c4c6cf] rounded-xl pl-12 pr-4 py-4 text-base focus:outline-none focus:ring-2 focus:ring-[#13696a] transition-all">
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="quick-locations">
+            <button onclick="setLocation('United States')" class="ql-btn px-3 py-2 border border-[#c4c6cf] rounded-xl text-sm text-[#43474e] hover:border-[#13696a] hover:text-[#13696a] transition-colors text-center">🇺🇸 United States</button>
+            <button onclick="setLocation('United Kingdom')" class="ql-btn px-3 py-2 border border-[#c4c6cf] rounded-xl text-sm text-[#43474e] hover:border-[#13696a] hover:text-[#13696a] transition-colors text-center">🇬🇧 UK</button>
+            <button onclick="setLocation('India')" class="ql-btn px-3 py-2 border border-[#c4c6cf] rounded-xl text-sm text-[#43474e] hover:border-[#13696a] hover:text-[#13696a] transition-colors text-center">🇮🇳 India</button>
+            <button onclick="setLocation('Canada')" class="ql-btn px-3 py-2 border border-[#c4c6cf] rounded-xl text-sm text-[#43474e] hover:border-[#13696a] hover:text-[#13696a] transition-colors text-center">🇨🇦 Canada</button>
+          </div>
+          <label class="flex items-center gap-3 cursor-pointer mt-2">
+            <input type="checkbox" id="virtual-only" class="w-4 h-4 accent-[#13696a]">
+            <span class="text-sm text-[#43474e]">I prefer virtual consultation only</span>
+          </label>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="nextStep(2)" class="bg-[#2C7A7B] text-white px-8 py-4 rounded-2xl text-sm font-semibold hover:opacity-90 transition flex items-center gap-2">
+            Next Step <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Symptoms -->
+    <div class="step-panel flex-col gap-8" id="step-2">
+      <div class="bg-white border border-[#c4c6cf] rounded-xl p-8 md:p-10 flex flex-col gap-8 shadow-sm">
+        <div class="text-center">
+          <h1 class="text-[28px] md:text-[32px] font-semibold text-[#002045] mb-2">What are you experiencing?</h1>
+          <p class="text-base text-[#43474e]">Select all symptoms that apply. You can choose multiple.</p>
+        </div>
+        <!-- Symptom grid -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="symptom-grid">
+          <!-- Populated by JS -->
+        </div>
+        <!-- Specifics -->
+        <div class="flex flex-col gap-2 mt-2">
+          <label class="text-sm font-semibold text-[#002045]" for="specifics">Specific Details (Optional)</label>
+          <textarea id="specifics" rows="3" placeholder="E.g., I fell and hurt my knee two hours ago. The pain is sharp and localized..." class="w-full bg-[#f7fafc] border border-[#c4c6cf] rounded-xl p-4 focus:ring-2 focus:ring-[#13696a] focus:outline-none text-base text-[#181c1e] placeholder-[#74777f] resize-none transition-all"></textarea>
+        </div>
+        <!-- Urgency -->
+        <div class="flex flex-col gap-2">
+          <label class="text-sm font-semibold text-[#002045]">Urgency Level</label>
+          <div class="flex gap-3 flex-wrap">
+            <button onclick="setUrgency(this,'routine')" data-urgency="routine" class="urgency-btn px-4 py-2 rounded-full border border-[#c4c6cf] text-sm text-[#43474e] hover:border-[#13696a]">Routine</button>
+            <button onclick="setUrgency(this,'soon')" data-urgency="soon" class="urgency-btn px-4 py-2 rounded-full border border-[#c4c6cf] text-sm text-[#43474e] hover:border-[#13696a]">Soon (within a week)</button>
+            <button onclick="setUrgency(this,'urgent')" data-urgency="urgent" class="urgency-btn px-4 py-2 rounded-full border border-[#c4c6cf] text-sm text-[#43474e] hover:border-[#c4c6cf] bg-red-50 border-red-200 text-red-600">⚠ Urgent</button>
+          </div>
+        </div>
+        <div class="flex justify-between mt-2">
+          <button onclick="prevStep(1)" class="text-[#002045] border border-[#002045] px-6 py-3 rounded-xl text-sm font-semibold hover:bg-[#002045] hover:text-white transition-colors">Back</button>
+          <button onclick="submitTriage()" class="bg-[#2C7A7B] text-white px-8 py-4 rounded-2xl text-sm font-semibold hover:opacity-90 transition flex items-center gap-2">
+            Find My Match <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Results / Match -->
+    <div class="step-panel flex-col gap-8" id="step-3">
+      <div class="bg-white border border-[#c4c6cf] rounded-xl p-8 md:p-10 flex flex-col gap-8 shadow-sm">
+        <div class="text-center">
+          <div class="w-16 h-16 rounded-full bg-[#a2eded]/30 flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-[#13696a] text-[36px]" style="font-variation-settings:'FILL' 1">check_circle</span>
+          </div>
+          <h1 class="text-[28px] md:text-[32px] font-semibold text-[#002045] mb-2">We Found Your Matches</h1>
+          <p class="text-base text-[#43474e]" id="match-summary">Based on your symptoms, here are your top specialist matches.</p>
+        </div>
+        <!-- Matched specialists list -->
+        <div class="flex flex-col gap-4" id="specialist-list"></div>
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-4 pt-4 border-t border-[#c4c6cf]">
+          <a href="consultation.html" class="flex-1 bg-[#13696a] text-white py-4 rounded-xl text-sm font-semibold text-center hover:bg-[#104f50] transition-colors flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">video_call</span>Start Consultation Now
+          </a>
+          <a href="hospitals.html" class="flex-1 border border-[#002045] text-[#002045] py-4 rounded-xl text-sm font-semibold text-center hover:bg-[#002045] hover:text-white transition-colors flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-base">local_hospital</span>Book at a Hospital
+          </a>
+        </div>
+        <button onclick="resetTriage()" class="text-sm text-[#43474e] hover:text-[#002045] text-center underline">Start over</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER (minimal) -->
+<footer class="bg-white border-t border-[#c4c6cf] w-full py-6 px-10 text-center">
+  <p class="text-xs text-[#43474e]">© 2024 MediTour Emergency Medical Travel. All Rights Reserved.</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  const SYMPTOMS = [
+    { label:"Fever", icon:"thermostat" },
+    { label:"Injury", icon:"healing" },
+    { label:"Stomach", icon:"gastroenterology" },
+    { label:"Breathing", icon:"respiratory_rate" },
+    { label:"Vision", icon:"visibility" },
+    { label:"Chest Pain", icon:"cardiology" },
+    { label:"Headache", icon:"neurology" },
+    { label:"Fatigue", icon:"bedtime" },
+    { label:"Other", icon:"more_horiz" }
+  ];
+  let selectedSymptoms = new Set();
+  let selectedUrgency = 'routine';
+  let currentStep = 1;
+
+  // Build symptom grid
+  const symGrid = document.getElementById('symptom-grid');
+  SYMPTOMS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'symptom-btn rounded-xl p-6 flex flex-col items-center gap-4';
+    btn.dataset.symptom = s.label;
+    btn.innerHTML = `
+      <div class="sym-icon w-16 h-16 rounded-full bg-[#f1f4f6] flex items-center justify-center transition-colors">
+        <span class="material-symbols-outlined text-[#13696a] text-[32px]" style="font-variation-settings:'FILL' 1">${s.icon}</span>
+      </div>
+      <span class="sym-label text-sm font-semibold text-[#002045]">${s.label}</span>`;
+    btn.onclick = () => {
+      if (selectedSymptoms.has(s.label)) {
+        selectedSymptoms.delete(s.label);
+        btn.classList.remove('active');
+      } else {
+        selectedSymptoms.add(s.label);
+        btn.classList.add('active');
+      }
+    };
+    symGrid.appendChild(btn);
+  });
+
+  function setLocation(loc) {
+    document.getElementById('location-input').value = loc;
+  }
+
+  function setUrgency(el, val) {
+    selectedUrgency = val;
+    document.querySelectorAll('.urgency-btn').forEach(b => {
+      b.classList.remove('bg-[#13696a]','text-white','border-[#13696a]');
+    });
+    el.classList.add('bg-[#13696a]','text-white','border-[#13696a]');
+  }
+
+  function goBack() {
+    if (currentStep > 1) prevStep(currentStep - 1);
+    else window.location.href = 'index.html';
+  }
+
+  function nextStep(n) {
+    if (n === 2) {
+      const loc = document.getElementById('location-input').value.trim();
+      if (!loc) { MediTour.showToast('Please enter your location.', 'error'); return; }
+      MediTour.Triage.setLocation(loc);
+    }
+    showStep(n);
+  }
+
+  function prevStep(n) { showStep(n); }
+
+  function showStep(n) {
+    currentStep = n;
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(`step-${n}`).classList.add('active');
+    document.getElementById('step-label').textContent = ['','Location','Symptoms','Match'][n];
+    // Update progress circles
+    for (let i = 1; i <= 3; i++) {
+      const circle = document.getElementById(`prog-circle-${i}`);
+      if (i < n) {
+        circle.className = 'w-8 h-8 rounded-full bg-[#13696a] text-white flex items-center justify-center text-sm font-semibold';
+        circle.innerHTML = '<span class="material-symbols-outlined text-base">check</span>';
+      } else if (i === n) {
+        circle.className = 'w-8 h-8 rounded-full bg-[#13696a] text-white flex items-center justify-center text-sm font-semibold';
+        circle.textContent = i;
+      } else {
+        circle.className = 'w-8 h-8 rounded-full bg-[#e0e3e5] text-[#43474e] flex items-center justify-center text-sm font-semibold';
+        circle.textContent = i;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function submitTriage() {
+    if (selectedSymptoms.size === 0) { MediTour.showToast('Please select at least one symptom.', 'error'); return; }
+    MediTour.Triage.setSymptoms([...selectedSymptoms]);
+    MediTour.Triage.setDetails(document.getElementById('specifics').value);
+    const result = MediTour.Triage.submit();
+    if (result.success) {
+      // Render results
+      const loc = result.session.location;
+      document.getElementById('match-summary').textContent =
+        `Based on your symptoms (${[...selectedSymptoms].join(', ')}) in ${loc}, here are your top specialist matches.`;
+      const specList = document.getElementById('specialist-list');
+      specList.innerHTML = '';
+      const specialists = result.session.matchedSpecialists;
+      const availability = ['Available Now', 'Next: 30 min', 'Available Now'];
+      const ratings = ['4.9', '4.8', '4.9'];
+      specialists.forEach((sp, i) => {
+        const [name, specialty] = sp.split(' - ');
+        setTimeout(() => {
+          specList.innerHTML += `
+            <div class="spec-card border border-[#c4c6cf] rounded-xl p-5 flex items-center gap-5 hover:border-[#13696a] hover:shadow-sm transition-all">
+              <div class="w-14 h-14 rounded-full bg-[#d6e3ff] flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[#002045] text-2xl" style="font-variation-settings:'FILL' 1">person</span>
+              </div>
+              <div class="flex-grow">
+                <h3 class="font-semibold text-[#002045]">${name}</h3>
+                <p class="text-sm text-[#43474e]">${specialty}</p>
+                <div class="flex items-center gap-3 mt-1">
+                  <span class="text-xs font-semibold text-[#13696a] flex items-center gap-1">
+                    <span class="material-symbols-outlined text-xs">star</span>${ratings[i]}
+                  </span>
+                  <span class="text-xs text-green-600 font-semibold flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span>${availability[i]}
+                  </span>
+                </div>
+              </div>
+              <button onclick="window.location.href='consultation.html'" class="bg-[#13696a] text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#104f50] transition-colors flex-shrink-0">
+                Connect
+              </button>
+            </div>`;
+        }, i * 150);
+      });
+      showStep(3);
+    }
+  }
+
+  function resetTriage() {
+    MediTour.Triage.reset();
+    selectedSymptoms.clear();
+    document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('location-input').value = '';
+    document.getElementById('specifics').value = '';
+    showStep(1);
+  }
+</script>
+</body>
+</html>

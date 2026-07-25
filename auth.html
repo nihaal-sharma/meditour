@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sign in or create a MediTour account to access world-class medical care.">
+<title>Sign In | MediTour</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+  body { font-family:'Inter',sans-serif; background:#f7fafc; color:#181c1e; }
+  .auth-panel { display:none; }
+  .auth-panel.active { display:flex; }
+  input:focus { outline:none; ring:none; }
+  .input-field { border:1px solid #c4c6cf; border-radius:12px; padding:14px 16px; font-size:14px; width:100%; transition:all .2s; background:#fff; }
+  .input-field:focus { border-color:#13696a; box-shadow:0 0 0 2px rgba(19,105,106,.15); }
+  .btn-primary { background:#2C7A7B; color:#fff; border-radius:14px; padding:14px 32px; font-weight:600; font-size:14px; width:100%; transition:all .2s; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .btn-primary:hover { background:#225f60; }
+  .error-msg { color:#ba1a1a; font-size:13px; }
+  @keyframes slideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+  .slide-in { animation:slideIn .3s ease; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f7fafc]">
+
+<!-- NAV -->
+<nav class="bg-white border-b border-[#c4c6cf] flex items-center justify-between px-10 h-20 max-w-[1200px] mx-auto w-full">
+  <a href="index.html" class="font-bold text-2xl text-[#002045]">MediTour</a>
+  <div class="hidden md:flex gap-6 text-sm font-medium text-[#43474e]">
+    <a href="destinations.html" class="hover:text-[#13696a] transition-colors">Destinations</a>
+    <a href="procedures.html" class="hover:text-[#13696a] transition-colors">Procedures</a>
+    <a href="hospitals.html" class="hover:text-[#13696a] transition-colors">Hospitals</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="flex-grow flex items-center justify-center py-16 px-5">
+  <div class="w-full max-w-[440px]">
+    <!-- Tabs -->
+    <div class="flex bg-[#ebeef0] rounded-2xl p-1 mb-8">
+      <button id="tab-signin" onclick="switchTab('signin')" class="flex-1 py-3 rounded-xl text-sm font-semibold bg-white text-[#002045] shadow-sm transition-all">Sign In</button>
+      <button id="tab-register" onclick="switchTab('register')" class="flex-1 py-3 rounded-xl text-sm font-semibold text-[#43474e] hover:text-[#002045] transition-all">Create Account</button>
+    </div>
+
+    <!-- Sign In Panel -->
+    <div class="auth-panel active slide-in flex-col gap-6" id="panel-signin">
+      <div class="text-center mb-2">
+        <h1 class="text-2xl font-bold text-[#002045] mb-1">Welcome back</h1>
+        <p class="text-sm text-[#43474e]">Sign in to access your health dashboard.</p>
+      </div>
+
+      <!-- Demo accounts hint -->
+      <div class="bg-[#a2eded]/15 border border-[#89d3d4] rounded-xl p-4 text-sm text-[#13696a]">
+        <p class="font-semibold mb-1">Demo accounts:</p>
+        <p>📧 alex@example.com / password123</p>
+        <p>📧 maria@example.com / pass456</p>
+      </div>
+
+      <form id="signin-form" class="flex flex-col gap-4" onsubmit="return false;">
+        <div>
+          <label class="block text-sm font-semibold text-[#002045] mb-1.5">Email Address</label>
+          <input id="si-email" type="email" placeholder="you@example.com" class="input-field" autocomplete="email">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-[#002045] mb-1.5">Password</label>
+          <div class="relative">
+            <input id="si-password" type="password" placeholder="Your password" class="input-field pr-12" autocomplete="current-password">
+            <button type="button" onclick="togglePwd('si-password','si-eye')" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#43474e] hover:text-[#002045]">
+              <span class="material-symbols-outlined text-lg" id="si-eye">visibility_off</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" class="accent-[#13696a]">
+            <span class="text-[#43474e]">Remember me</span>
+          </label>
+          <a href="#" class="text-[#13696a] font-semibold hover:underline">Forgot password?</a>
+        </div>
+        <p class="error-msg hidden" id="si-error"></p>
+        <button type="submit" onclick="doSignIn()" class="btn-primary mt-2">
+          Sign In <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </button>
+      </form>
+
+      <!-- Social login options -->
+      <div class="flex items-center gap-3 my-2">
+        <div class="flex-1 h-px bg-[#c4c6cf]"></div>
+        <span class="text-xs text-[#43474e]">or continue with</span>
+        <div class="flex-1 h-px bg-[#c4c6cf]"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="socialLogin('Google')" class="border border-[#c4c6cf] rounded-xl py-3 text-sm font-medium text-[#181c1e] hover:bg-[#ebeef0] transition-colors flex items-center justify-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Google
+        </button>
+        <button onclick="socialLogin('Apple')" class="border border-[#c4c6cf] rounded-xl py-3 text-sm font-medium text-[#181c1e] hover:bg-[#ebeef0] transition-colors flex items-center justify-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path d="M12.63 9.74a3.85 3.85 0 0 1 1.84-3.23A3.94 3.94 0 0 0 11.37 5c-1.3-.13-2.57.77-3.24.77-.68 0-1.7-.75-2.8-.73A4.13 4.13 0 0 0 1.8 7.36C.31 10.04 1.42 14.1 2.86 16.35c.73 1.04 1.58 2.21 2.7 2.17 1.1-.04 1.51-.7 2.84-.7 1.32 0 1.7.7 2.84.68 1.17-.02 1.9-1.04 2.62-2.09a8.84 8.84 0 0 0 1.18-2.43 3.73 3.73 0 0 1-2.31-3.24zm-2.15-5.92a3.79 3.79 0 0 0 .87-2.72 3.85 3.85 0 0 0-2.5 1.3 3.6 3.6 0 0 0-.9 2.64 3.2 3.2 0 0 0 2.53-1.22z" fill="#181c1e"/></svg>
+          Apple
+        </button>
+      </div>
+
+      <p class="text-center text-sm text-[#43474e]">
+        Don't have an account?
+        <button onclick="switchTab('register')" class="text-[#13696a] font-semibold hover:underline">Create one</button>
+      </p>
+    </div>
+
+    <!-- Register Panel -->
+    <div class="auth-panel slide-in flex-col gap-6" id="panel-register">
+      <div class="text-center mb-2">
+        <h1 class="text-2xl font-bold text-[#002045] mb-1">Create your account</h1>
+        <p class="text-sm text-[#43474e]">Join MediTour and access world-class healthcare.</p>
+      </div>
+      <form id="reg-form" class="flex flex-col gap-4" onsubmit="return false;">
+        <div>
+          <label class="block text-sm font-semibold text-[#002045] mb-1.5">Full Name</label>
+          <input id="r-name" type="text" placeholder="Your full name" class="input-field">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-[#002045] mb-1.5">Email Address</label>
+          <input id="r-email" type="email" placeholder="you@example.com" class="input-field">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-[#002045] mb-1.5">Password</label>
+          <div class="relative">
+            <input id="r-password" type="password" placeholder="Min. 6 characters" class="input-field pr-12">
+            <button type="button" onclick="togglePwd('r-password','r-eye')" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#43474e]">
+              <span class="material-symbols-outlined text-lg" id="r-eye">visibility_off</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-[#002045] mb-1.5">Confirm Password</label>
+          <input id="r-confirm" type="password" placeholder="Re-enter password" class="input-field">
+        </div>
+        <label class="flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" id="r-terms" class="mt-1 accent-[#13696a]">
+          <span class="text-sm text-[#43474e]">I agree to the <a href="#" class="text-[#13696a] underline">Terms of Service</a> and <a href="#" class="text-[#13696a] underline">Privacy Policy</a></span>
+        </label>
+        <p class="error-msg hidden" id="r-error"></p>
+        <button type="submit" onclick="doRegister()" class="btn-primary mt-2">
+          Create Account <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </button>
+      </form>
+      <p class="text-center text-sm text-[#43474e]">
+        Already have an account?
+        <button onclick="switchTab('signin')" class="text-[#13696a] font-semibold hover:underline">Sign in</button>
+      </p>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-white border-t border-[#c4c6cf] py-6 text-center">
+  <p class="text-xs text-[#43474e]">© 2024 MediTour Emergency Medical Travel. All Rights Reserved.</p>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  function switchTab(tab) {
+    ['signin','register'].forEach(t => {
+      document.getElementById(`panel-${t}`).classList.toggle('active', t === tab);
+      const btn = document.getElementById(`tab-${t}`);
+      if (t === tab) {
+        btn.classList.add('bg-white','text-[#002045]','shadow-sm');
+        btn.classList.remove('text-[#43474e]');
+      } else {
+        btn.classList.remove('bg-white','text-[#002045]','shadow-sm');
+        btn.classList.add('text-[#43474e]');
+      }
+    });
+  }
+
+  function togglePwd(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    if (input.type === 'password') { input.type = 'text'; icon.textContent = 'visibility'; }
+    else { input.type = 'password'; icon.textContent = 'visibility_off'; }
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 4000);
+  }
+
+  function doSignIn() {
+    const email = document.getElementById('si-email').value.trim();
+    const pass = document.getElementById('si-password').value;
+    if (!email || !pass) { showError('si-error', 'Please fill in all fields.'); return; }
+    const result = MediTour.Auth.login(email, pass);
+    if (result.success) {
+      MediTour.showToast(`Welcome back, ${result.user.name}!`);
+      const redirect = sessionStorage.getItem('auth_redirect') || 'index.html';
+      sessionStorage.removeItem('auth_redirect');
+      setTimeout(() => window.location.href = redirect, 1000);
+    } else {
+      showError('si-error', result.error);
+    }
+  }
+
+  function doRegister() {
+    const name = document.getElementById('r-name').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const pass = document.getElementById('r-password').value;
+    const confirm = document.getElementById('r-confirm').value;
+    const terms = document.getElementById('r-terms').checked;
+    if (!name || !email || !pass) { showError('r-error', 'Please fill in all fields.'); return; }
+    if (pass.length < 6) { showError('r-error', 'Password must be at least 6 characters.'); return; }
+    if (pass !== confirm) { showError('r-error', 'Passwords do not match.'); return; }
+    if (!terms) { showError('r-error', 'Please accept the terms and conditions.'); return; }
+    const result = MediTour.Auth.register(name, email, pass);
+    if (result.success) {
+      MediTour.showToast(`Account created! Welcome, ${name}!`);
+      setTimeout(() => window.location.href = 'index.html', 1000);
+    } else {
+      showError('r-error', result.error);
+    }
+  }
+
+  function socialLogin(provider) {
+    MediTour.showToast(`${provider} login is not available in the prototype.`);
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('panel-signin').classList.contains('active')) doSignIn();
+      else doRegister();
+    }
+  });
+
+  // If already logged in, redirect
+  if (MediTour.Auth.isLoggedIn()) {
+    window.location.href = 'index.html';
+  }
+</script>
+</body>
+</html>
